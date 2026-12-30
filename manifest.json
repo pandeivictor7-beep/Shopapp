@@ -1,9 +1,18 @@
+
 {
   "name": "Duka la Bidhaa - Shop Manager",
   "short_name": "DukaPOS",
-  "start_url": "./index.html",
+  "start_url": "/Shopapp/index.html",
+  "scope": "/Shopapp/",
   "display": "standalone",
   "background_color": "#f3f5f4",
   "theme_color": "#0f7644",
-  "description": "Offline-ready retail shop management app for sales, stock, deni, and expenses."
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f7644'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='260'%3E🏪%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
