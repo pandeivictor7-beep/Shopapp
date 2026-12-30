@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duka la Bidhaa - Shop Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🏪</span>
+        <span id="shopTitle">Duka la Bidhaa</span>
+      </div>
+      <div class="header-actions">
+        <span id="offlineBadge" class="badge-offline">Offline Ready</span>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="main-content">
+      <!-- SCREEN 1: DASHBOARD -->
+      <section id="screen-dashboard" class="screen active">
+        <div class="card hero-card">
+          <div class="card-label">DAILY SALES</div>
+          <div class="hero-amount" id="dashDailySales">KSh 0</div>
+          <div class="hero-sub">
+            Daily Profit: <strong id="dashDailyProfit">KSh 0</strong>
+            <span id="dashMarginBadge" class="pill-green">0% Margin</span>
+          </div>
+          <div class="payment-split">
+            <span>M-Pesa: <strong id="dashMpesa">KSh 0</strong></span>
+            <span>Cash: <strong id="dashCash">KSh 0</strong></span>
+            <span>Txns: <strong id="dashTxns">0</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h3>Sales Trend (Last 7 Days)</h3>
+          </div>
+          <div id="salesChart" class="bar-chart"></div>
+        </div>
+
+        <button class="btn-primary btn-large" onclick="openNewSaleModal()">
+          + NEW SALE
+        </button>
+
+        <div class="card">
+          <div class="section-header">
+            <h3>Recent Sales</h3>
+            <button class="btn-text" onclick="exportBackup()">Export JSON</button>
+          </div>
+          <ul id="recentSalesList" class="item-list"></ul>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: INVENTORY -->
+      <section id="screen-inventory" class="screen">
+        <div class="search-bar-row">
+          <input type="text" id="inventorySearch" placeholder="Search items..." oninput="renderInventory()" />
+          <button class="btn-primary" onclick="openAddItemModal()">+ Add Item</button>
+        </div>
+
+        <div class="filter-pills">
+          <button class="pill active" data-cat="All" onclick="setCategoryFilter('All', this)">All</button>
+          <button class="pill" data-cat="Groceries" onclick="setCategoryFilter('Groceries', this)">Groceries</button>
+          <button class="pill" data-cat="Household" onclick="setCategoryFilter('Household', this)">Household</button>
+          <button class="pill" data-cat="Drinks" onclick="setCategoryFilter('Drinks', this)">Drinks</button>
+          <button class="pill" data-cat="Low Stock" onclick="setCategoryFilter('Low Stock', this)">Low Stock</button>
+        </div>
+
+        <div id="inventoryList" class="card-list"></div>
+      </section>
+
+      <!-- SCREEN 3: DENI & EXPENSES -->
+      <section id="screen-deni" class="screen">
+        <div class="segmented-control">
+          <button id="tabDeniBtn" class="seg-btn active" onclick="switchDeniTab('deni')">Deni (Credit)</button>
+          <button id="tabExpenseBtn" class="seg-btn" onclick="switchDeniTab('expenses')">Matumizi (Expenses)</button>
+        </div>
+
+        <div class="summary-grid">
+          <div class="card mini-card">
+            <div class="card-label">Total Outstanding Deni</div>
+            <div class="mini-amount text-amber" id="totalDeniAmount">KSh 0</div>
+          </div>
+          <div class="card mini-card">
+            <div class="card-label">Today's Expenses</div>
+            <div class="mini-amount text-red" id="todayExpenseAmount">KSh 0</div>
+          </div>
+        </div>
+
+        <!-- Deni Sub-View -->
+        <div id="subview-deni">
+          <div class="section-header">
+            <h3>Pending Customer Credit</h3>
+            <button class="btn-primary btn-sm" onclick="openModal('modal-deni')">+ Record Deni</button>
+          </div>
+          <div id="deniList" class="card-list"></div>
+        </div>
+
+        <!-- Expenses Sub-View -->
+        <div id="subview-expenses" style="display:none;">
+          <div class="section-header">
+            <h3>Shop Expenses (Matumizi)</h3>
+            <button class="btn-primary btn-sm" onclick="openModal('modal-expense')">+ Add Expense</button>
+          </div>
+          <div id="expenseList" class="card-list"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: PROFILE / SETTINGS -->
+      <section id="screen-profile" class="screen">
+        <div class="card">
+          <h3>Shop Settings</h3>
+          <label class="field-label">Shop Name (Jina la Duka)</label>
+          <input type="text" id="settingShopName" placeholder="Duka la Bidhaa" />
+          <label class="field-label">Low Stock Alert Threshold</label>
+          <input type="number" id="settingLowStock" value="10" min="1" />
+          <button class="btn-primary" style="margin-top:12px; width:100%;" onclick="saveSettings()">Save Settings</button>
+        </div>
+
+        <div class="card">
+          <h3>Data & Backup</h3>
+          <p class="muted-text">All records are saved locally on your phone so the app works 100% offline without bundles.</p>
+          <div class="btn-row">
+            <button class="btn-outline" onclick="exportBackup()">Download Backup</button>
+            <button class="btn-danger" onclick="resetDemoData()">Reset Demo Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="screen-dashboard" onclick="switchScreen('screen-dashboard', this)">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-target="screen-inventory" onclick="switchScreen('screen-inventory', this)">
+        <span class="nav-icon">📦</span>
+        <span>Inventory</span>
+      </button>
+      <button class="nav-item" data-target="screen-deni" onclick="switchScreen('screen-deni', this)">
+        <span class="nav-icon">📒</span>
+        <span>Deni/Expenses</span>
+      </button>
+      <button class="nav-item" data-target="screen-profile" onclick="switchScreen('screen-profile', this)">
+        <span class="nav-icon">⚙️</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: NEW SALE -->
+  <div id="modal-sale" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Record New Sale</h3>
+        <button class="close-btn" onclick="closeModal('modal-sale')">&times;</button>
+      </div>
+      <label class="field-label">Select Product</label>
+      <select id="saleProductSelect" onchange="updateSalePricePreview()"></select>
+
+      <label class="field-label">Quantity</label>
+      <input type="number" id="saleQty" value="1" min="1" oninput="updateSalePricePreview()" />
+
+      <label class="field-label">Payment Method</label>
+      <select id="salePaymentMethod" onchange="toggleSaleCustomerField()">
+        <option value="M-Pesa">M-Pesa</option>
+        <option value="Cash">Cash</option>
+        <option value="Deni">Deni (Customer Credit)</option>
+      </select>
+
+      <div id="saleCustomerGroup" style="display:none;">
+        <label class="field-label">Customer Name (for Deni)</label>
+        <input type="text" id="saleCustomerName" placeholder="e.g., Mama Njeri" />
+      </div>
+
+      <div id="saleMpesaRefGroup">
+        <label class="field-label">M-Pesa Ref (Optional)</label>
+        <input type="text" id="saleMpesaRef" placeholder="e.g., SBL4829K" />
+      </div>
+
+      <div class="total-preview">
+        Total: <strong id="saleTotalPreview">KSh 0</strong>
+      </div>
+      <button class="btn-primary btn-large" onclick="submitNewSale()">Complete Sale</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT INVENTORY ITEM -->
+  <div id="modal-item" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="itemModalTitle">Add Product</h3>
+        <button class="close-btn" onclick="closeModal('modal-item')">&times;</button>
+      </div>
+      <input type="hidden" id="editItemId" />
+      <label class="field-label">Product Name</label>
+      <input type="text" id="itemName" placeholder="e.g., Mchele (Rice) - 1kg" />
+
+      <label class="field-label">Category</label>
+      <select id="itemCategory">
+        <option value="Groceries">Groceries</option>
+        <option value="Household">Household</option>
+        <option value="Drinks">Drinks</option>
+      </select>
+
+      <div class="two-col">
+        <div>
+          <label class="field-label">Buying Price (KSh)</label>
+          <input type="number" id="itemBuyPrice" placeholder="140" min="0" />
+        </div>
+        <div>
+          <label class="field-label">Selling Price (KSh)</label>
+          <input type="number" id="itemSellPrice" placeholder="180" min="0" />
+        </div>
+      </div>
+
+      <label class="field-label">Stock Quantity</label>
+      <input type="number" id="itemStock" placeholder="40" min="0" />
+
+      <button class="btn-primary btn-large" onclick="saveInventoryItem()">Save Product</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD DENI -->
+  <div id="modal-deni" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Record Customer Credit (Deni)</h3>
+        <button class="close-btn" onclick="closeModal('modal-deni')">&times;</button>
+      </div>
+      <label class="field-label">Customer Name</label>
+      <input type="text" id="deniCustomer" placeholder="e.g., Josphat K." />
+      <label class="field-label">Phone Number (Optional)</label>
+      <input type="text" id="deniPhone" placeholder="07..." />
+      <label class="field-label">Amount Owed (KSh)</label>
+      <input type="number" id="deniAmount" placeholder="1500" min="1" />
+      <label class="field-label">Notes / Items Taken</label>
+      <input type="text" id="deniNote" placeholder="e.g., Unga 2kg, Cooking oil" />
+      <button class="btn-primary btn-large" onclick="addDeniRecord()">Save Deni</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD EXPENSE -->
+  <div id="modal-expense" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Add Shop Expense (Matumizi)</h3>
+        <button class="close-btn" onclick="closeModal('modal-expense')">&times;</button>
+      </div>
+      <label class="field-label">Expense Description</label>
+      <input type="text" id="expenseTitle" placeholder="e.g., Electricity Tokens, Transport" />
+      <label class="field-label">Amount (KSh)</label>
+      <input type="number" id="expenseAmount" placeholder="500" min="1" />
+      <button class="btn-primary btn-large" onclick="addExpenseRecord()">Save Expense</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
